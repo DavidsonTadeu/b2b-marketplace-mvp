@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Painel Admin - B2B</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-50">
+    <nav class="bg-gray-900 text-white p-4">
+        <div class="container mx-auto flex justify-between items-center">
+            <h1 class="text-xl font-bold">Admin Panel</h1>
+            <a href="/" class="text-sm bg-gray-700 px-3 py-1 rounded">Ver Site</a>
+        </div>
+    </nav>
+
+    <main class="container mx-auto mt-8 p-4">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+            <div class="bg-white p-6 rounded-lg shadow border-l-4 border-blue-500">
+                <p class="text-gray-500 text-sm uppercase font-bold">Faturamento Total</p>
+                <p id="total-faturamento" class="text-2xl font-bold text-gray-800">R$ 0,00</p>
+            </div>
+            <div class="bg-white p-6 rounded-lg shadow border-l-4 border-green-500">
+                <p class="text-gray-500 text-sm uppercase font-bold">Sua Comissão (7%)</p>
+                <p id="total-comissao" class="text-2xl font-bold text-green-600">R$ 0,00</p>
+            </div>
+            <div class="bg-white p-6 rounded-lg shadow border-l-4 border-purple-500">
+                <p class="text-gray-500 text-sm uppercase font-bold">Total de Pedidos</p>
+                <p id="total-pedidos" class="text-2xl font-bold text-gray-800">0</p>
+            </div>
+        </div>
+
+        <div class="bg-white rounded-lg shadow overflow-hidden">
+            <div class="p-4 border-b bg-gray-100">
+                <h2 class="font-bold text-gray-700">Relatório de Transações Recentes</h2>
+            </div>
+            <div class="overflow-x-auto">
+                <table class="w-full text-left">
+                    <thead class="bg-gray-50 text-gray-600 text-sm">
+                        <tr>
+                            <th class="p-4">ID</th>
+                            <th class="p-4">Fornecedor</th>
+                            <th class="p-4">Produto</th>
+                            <th class="p-4">Valor Total</th>
+                            <th class="p-4">Comissão (7%)</th>
+                        </tr>
+                    </thead>
+                    <tbody id="table-orders" class="text-gray-700">
+                        </tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        async function loadAdminData() {
+            const response = await fetch('/api/admin/stats');
+            const data = await response.json();
+
+            document.getElementById('total-faturamento').innerText = `R$ ${data.stats.faturamento_total?.toFixed(2) || '0,00'}`;
+            document.getElementById('total-comissao').innerText = `R$ ${data.stats.comissao_total?.toFixed(2) || '0,00'}`;
+            document.getElementById('total-pedidos').innerText = data.stats.total_pedidos;
+
+            const table = document.getElementById('table-orders');
+            table.innerHTML = data.orders.map(order => `
+                <tr class="border-b hover:bg-gray-50">
+                    <td class="p-4">#${order.id}</td>
+                    <td class="p-4 font-semibold">${order.fornecedor}</td>
+                    <td class="p-4">${order.produto} (${order.quantidade}un)</td>
+                    <td class="p-4">R$ ${order.valor_total.toFixed(2)}</td>
+                    <td class="p-4 text-green-600 font-bold">R$ ${order.comissao_admin.toFixed(2)}</td>
+                </tr>
+            `).join('');
+        }
+        loadAdminData();
+    </script>
+</body>
+</html>

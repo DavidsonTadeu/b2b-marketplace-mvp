@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - B2B</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100 font-sans flex items-center justify-center h-screen">
+
+    <div class="bg-white p-8 rounded-lg shadow-md w-full max-w-sm">
+        <h1 class="text-2xl font-bold text-center text-blue-800 mb-6">Acesso à Plataforma</h1>
+        
+        <form onsubmit="fazerLogin(event)" class="space-y-4">
+            <div>
+                <label class="block text-sm font-bold text-gray-700 mb-1">Nome de Usuário (Empresa)</label>
+                <input type="text" id="nome" placeholder="Ex: Tech Atacado S/A" required class="w-full border rounded p-2 focus:ring outline-none">
+            </div>
+            
+            <div>
+                <label class="block text-sm font-bold text-gray-700 mb-1">Senha</label>
+                <input type="password" id="senha" value="123" required class="w-full border rounded p-2 focus:ring outline-none">
+            </div>
+
+            <button type="submit" class="w-full bg-blue-800 text-white font-bold py-3 rounded hover:bg-blue-700 transition mt-4">
+                Entrar
+            </button>
+        </form>
+
+        <a href="/" class="block text-center text-sm text-gray-500 hover:underline mt-6">Voltar para a vitrine</a>
+    </div>
+
+    <script>
+        async function fazerLogin(event) {
+            event.preventDefault();
+            
+            const nome = document.getElementById('nome').value;
+            const senha = document.getElementById('senha').value;
+
+            try {
+                const response = await fetch('/api/auth/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ nome, senha })
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    // Salva os dados reais do usuário logado
+                    localStorage.setItem('userRole', data.user.role);
+                    localStorage.setItem('userName', data.user.nome);
+                    localStorage.setItem('userId', data.user.id);
+                    
+                    if (data.user.role === 'admin') window.location.href = '/admin.html';
+                    else if (data.user.role === 'fornecedor') window.location.href = '/fornecedor.html';
+                    else window.location.href = '/'; 
+                } else {
+                    alert(data.error);
+                }
+            } catch (error) {
+                alert("Erro ao conectar no servidor.");
+            }
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Painel do Fornecedor - B2B</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100 font-sans">
+
+    <nav class="bg-blue-900 text-white p-4 shadow-md">
+        <div class="container mx-auto flex justify-between items-center">
+            <h1 class="text-xl font-bold">Portal do Fornecedor (Tech Atacado S/A)</h1>
+            <a href="/" class="text-sm bg-blue-700 px-3 py-1 rounded hover:bg-blue-600">Ver Vitrine</a>
+        </div>
+    </nav>
+
+    <main class="container mx-auto mt-8 p-4 grid grid-cols-1 lg:grid-cols-2 gap-8">
+        
+        <section class="bg-white rounded-lg shadow p-6">
+            <div class="flex justify-between items-center mb-4">
+                <h2 class="text-xl font-bold text-gray-700">Pedidos Recebidos</h2>
+            </div>
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                    <thead class="bg-gray-50 text-gray-600 text-sm border-b">
+                        <tr>
+                            <th class="p-3">ID</th>
+                            <th class="p-3">Comprador</th>
+                            <th class="p-3">Produto</th>
+                            <th class="p-3">Valor (Líquido)</th>
+                        </tr>
+                    </thead>
+                    <tbody id="table-orders" class="text-gray-700 text-sm">
+                        </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section class="bg-white rounded-lg shadow p-6">
+            <div class="flex justify-between items-center mb-4">
+                <h2 class="text-xl font-bold text-gray-700">Meus Produtos</h2>
+                <a href="/novo-produto.html" class="bg-green-600 text-white px-4 py-2 rounded text-sm hover:bg-green-700">+ Novo Produto</a>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4" id="list-products">
+                </div>
+        </section>
+
+    </main>
+
+    <script>
+        async function loadSupplierData() {
+            const userId = localStorage.getItem('userId'); // Pega o seu ID real
+            
+            // Envia o ID na URL
+            const response = await fetch(`/api/supplier/dashboard?id=${userId}`); 
+            const data = await response.json();
+
+            // Preenche Tabela de Pedidos (descontando os 7% da plataforma para mostrar o valor líquido do fornecedor)
+            const table = document.getElementById('table-orders');
+            table.innerHTML = data.orders.map(order => {
+                const valorLiquido = order.valor_total * 0.93; // Tira os 7% da plataforma
+                return `
+                <tr class="border-b hover:bg-gray-50">
+                    <td class="p-3">#${order.id}</td>
+                    <td class="p-3 font-semibold">${order.comprador}</td>
+                    <td class="p-3">${order.produto} (${order.quantidade}un)</td>
+                    <td class="p-3 text-blue-600 font-bold">R$ ${valorLiquido.toFixed(2)}</td>
+                </tr>
+            `}).join('');
+
+            // Preenche Lista de Produtos
+            const list = document.getElementById('list-products');
+            list.innerHTML = data.products.map(product => `
+                <div class="border rounded p-3 flex items-center space-x-3">
+                    <img src="${product.imagem_url}" class="w-16 h-16 object-cover rounded">
+                    <div>
+                        <h3 class="font-bold text-gray-800 text-sm">${product.nome}</h3>
+                        <a href="/editar-produto.html?id=${product.id}" class="text-xs text-blue-500 hover:underline">Editar produto</a>
+                    </div>
+                </div>
+            `).join('');
+        }
+        loadSupplierData();
+
+        
+    </script>
+</body>
+</html>
